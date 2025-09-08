@@ -1,0 +1,27 @@
+﻿@model IEnumerable<Product>
+@{
+    ViewData["Title"] = "Головна сторінка";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Ласкаво просимо до нашого магазину!</h1>
+    <p>Найкращі товари за найкращими цінами.</p>
+</div>
+
+<hr />
+
+<h3 class="my-4">Новинки</h3>
+
+<div class="row">
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var product in Model)
+        {
+            <partial name="_ProductCard" model="product" />
+        }
+    }
+    else
+    {
+        <p class="col-12">Товари ще не додано. Будь ласка, додайте їх через <a asp-area="Admin" asp-controller="Products" asp-action="Index">панель адміністратора</a>.</p>
+    }
+</div>

@@ -1,0 +1,45 @@
+﻿@model ECommercePlatform.ViewModels.ProductsIndexViewModel
+
+@{
+    ViewData["Title"] = "Каталог товарів";
+}
+
+<h1>@Model.CurrentCategoryName</h1>
+<p>Перегляньте наш асортимент товарів.</p>
+
+<div class="row">
+    <!-- КОЛОНКА ФІЛЬТРІВ -->
+    <div class="col-md-3">
+        <h4>Категорії</h4>
+        <div class="list-group">
+            <a asp-controller="Products" asp-action="Index" asp-route-categoryId=""
+               class="list-group-item list-group-item-action @(Model.CurrentCategoryId == null ? "active" : "")">
+                Всі категорії
+            </a>
+            @foreach (var category in Model.Categories)
+            {
+                <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@category.Id"
+                   class="list-group-item list-group-item-action @(Model.CurrentCategoryId == category.Id ? "active" : "")">
+                    @category.Name
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- КОЛОНКА ТОВАРІВ -->
+    <div class="col-md-9">
+        <div class="row">
+            @if (Model.Products != null && Model.Products.Any())
+            {
+                @foreach (var product in Model.Products)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            }
+            else
+            {
+                <p class="col-12">У цій категорії товари відсутні.</p>
+            }
+        </div>
+    </div>
+</div>

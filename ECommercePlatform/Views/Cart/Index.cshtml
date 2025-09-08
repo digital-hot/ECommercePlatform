@@ -1,0 +1,57 @@
+﻿@model ECommercePlatform.ViewModels.CartIndexViewModel
+
+@{
+    ViewData["Title"] = "Кошик";
+}
+
+<h1>Ваш кошик</h1>
+
+@if (Model.CartItems.Any())
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th style="width: 15%;">Товар</th>
+                <th style="width: 35%;"></th>
+                <th style="width: 15%;">Ціна</th>
+                <th style="width: 10%;">Кількість</th>
+                <th style="width: 15%;">Сума</th>
+                <th style="width: 10%;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.CartItems)
+            {
+                <tr>
+                    <td>
+                        <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "https://placehold.co/100x100?text=No+Image" : item.ImageUrl)" class="img-fluid rounded" alt="@item.ProductName" />
+                    </td>
+                    <td>@item.ProductName</td>
+                    <td>@item.Price.ToString("c")</td>
+                    <td>@item.Quantity</td>
+                    <td>@item.Subtotal.ToString("c")</td>
+                    <td>
+                        <form asp-action="RemoveFromCart" method="post">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <button type="submit" class="btn btn-danger btn-sm" title="Видалити товар">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="text-end">
+        <h3>Загальна сума: @Model.Total.ToString("c")</h3>
+        <a asp-controller="Order" asp-action="Checkout" class="btn btn-success btn-lg">Оформити замовлення</a>
+    </div>
+}
+else
+{
+    <div class="text-center">
+        <p class="lead">Ваш кошик порожній.</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-primary">Перейти до каталогу</a>
+    </div>
+}

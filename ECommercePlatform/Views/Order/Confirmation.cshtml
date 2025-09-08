@@ -1,0 +1,16 @@
+﻿@{
+    ViewData["Title"] = "Замовлення підтверджено";
+    var orderId = Model; // The controller passes the order ID as the model
+}
+
+<div class="container text-center py-5">
+    <div class="alert alert-success" role="alert">
+        <h4 class="alert-heading">Дякуємо за ваше замовлення!</h4>
+        <p>Ваше замовлення успішно оформлено. Номер вашого замовлення: <strong>@orderId</strong>.</p>
+        <hr>
+        <p class="mb-0">Ми зв'яжемося з вами найближчим часом для уточнення деталей доставки.</p>
+    </div>
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-3">Повернутися на головну</a>
+</div>
+
