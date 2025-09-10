@@ -26,5 +26,6 @@
 </div>
 <div>
     <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    @* <a asp-action="Index">Back to List</a> *@
+    <a asp-controller="Dashboard" asp-action="Index" asp-area="Admin" class="btn btn-secondary">Назад до панелі</a>
 </div>
