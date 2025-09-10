@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ECommercePlatform.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250908093714_InitialCreate")]
+    [Migration("20250910072001_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
