@@ -1,0 +1,34 @@
+@model IEnumerable<ECommercePlatform.Models.Order>
+
+@{
+    ViewData["Title"] = "Управління замовленнями";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<table class="table table-bordered table-striped">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Користувач</th>
+        <th>Дата</th>
+        <th>Сума</th>
+        <th>Статус</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model) {
+        <tr>
+            <td>@item.Id</td>
+            @* <td>@item.User.Email</td> *@
+            <td>@item.OrderDate.ToString("g")</td>
+            <td>@item.OrderTotal.ToString("C")</td>
+            <td>@item.OrderStatus</td>
+            <td class="text-center">
+                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">Деталі</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
