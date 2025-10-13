@@ -6,6 +6,7 @@ using ECommercePlatform.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ECommercePlatform.Controllers
 {
@@ -24,6 +25,22 @@ namespace ECommercePlatform.Controllers
         }
 
         // GET: /Order/Checkout
+        public async Task<IActionResult> Index()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Challenge();
+            var orders = await _context.Orders
+                .Where(o => o.AppUserId == user.Id)
+                .Include(o => o.AppUser)                 // Включаємо дані користувача
+                .Include(o => o.OrderDetails)            // Включаємо список деталей замовлення
+                .ThenInclude(od => od.Product)       // Для кожної деталі включаємо дані товару
+                .OrderByDescending(o => o.OrderDate)     // Сортуємо від нових до старих
+                .ToListAsync();
+
+            return View(orders);
+        }
+
+        // GET: /Order/Checkout
         public async Task<IActionResult> Checkout()
         {
             var cartItems = await _cartService.GetCartItemsAsync();
@@ -37,10 +54,16 @@ namespace ECommercePlatform.Controllers
             //    // Можна попередньо заповнити дані, якщо вони є у користувача
             //    AppUser = await _userManager.GetUserAsync(User)
             //};
-
+            
+            // Створюємо ViewModel і заповнюємо її даними з кошика
+            var viewModel = new CheckoutViewModel
+            {
+                CartItems = cartItems,
+                CartTotal = cartItems.Sum(item => item.Quantity * item.Price)
+            };
 
             //return View(order);
-            return View(new CheckoutViewModel());
+            return View(viewModel);
         }
 
         // POST: /Order/Checkout
@@ -69,16 +92,8 @@ namespace ECommercePlatform.Controllers
                         AppUserId = user.Id,
                         OrderDate = DateTime.Now,
                         OrderTotal = cartItems.Sum(item => item.Price * item.Quantity),
-                        //ShippingAddress = viewModel.ShippingAddress,
-                        City = viewModel.City,
-                        //PostalCode = viewModel.PostalCode,
                         Phone = viewModel.PhoneNumber,
-                        FirstName = "ddd",
-                        LastName = "cxc",
-                        OrderStatus = "ssss",
-                        Address = "qq",
-
-
+                        Address = viewModel.ShippingAddress,
                     };
 
                     _context.Orders.Add(order);

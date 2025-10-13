@@ -12,7 +12,6 @@ using Microsoft.AspNetCore.Authorization;
 namespace ECommercePlatform.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize] // Можна додати авторизацію, щоб тільки адміни мали доступ
     [Authorize(Roles = "Admin")]
     public class CategoriesController : Controller
     {

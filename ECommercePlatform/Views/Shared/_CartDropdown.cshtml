@@ -1,0 +1,61 @@
+﻿@*@Ін'єктуємо сервіс для роботи з кошиком та accessor для доступу до HttpContext *@
+@inject ECommercePlatform.Services.CartService CartService
+@* @inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor *@
+
+@{
+	// Await the async method properly in Razor
+	var cartItems = await CartService.GetCartItemsAsync();
+}
+
+<div class="nav-item dropdown me-3">
+	<a class="btn btn-outline-primary dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Кошик">
+		<i class="bi bi-cart3" style="font-size: 1.2rem;"></i>
+		@if (cartItems != null && cartItems.Any())
+		{
+			<span class="badge bg-danger ms-2 rounded-pill">@cartItems.Sum(i => i.Quantity)</span>
+		}
+	</a>
+	<ul class="dropdown-menu dropdown-menu-end" style="min-width: 300px;">
+		@if (cartItems != null && cartItems.Any())
+		{
+			foreach (var item in cartItems)
+			{
+				<li>
+					<div class="px-3 py-2 d-flex justify-content-between align-items-center">
+						<div class="me-2 text-truncate" style="max-width: 150px;">
+							<div class="fw-bold">@item.ProductName</div>
+							<small class="text-muted">@item.Quantity x @item.Price.ToString("C")</small>
+						</div>
+						<div class="fw-bold">@((item.Quantity * item.Price).ToString("C"))</div>
+
+
+						<form asp-controller="Cart" asp-action="RemoveFromCart" method="post">
+							<input type="hidden" name="productId" value="@item.ProductId" />
+
+							<button type="submit" class="btn btn-danger btn-sm" title="Видалити товар">
+								<i class="bi bi-trash"></i>
+							</button>
+						</form>
+					</div>
+				</li>
+			}
+			<li><hr class="dropdown-divider"></li>
+			<li class="px-3 py-2 d-flex justify-content-between">
+				<strong>Всього:</strong>
+				<strong>@cartItems.Sum(i => i.Quantity * i.Price).ToString("C")</strong>
+			</li>
+			<li><hr class="dropdown-divider"></li>
+			<div class="text-center">
+				<a asp-controller="Order" asp-action="Checkout" class="btn btn-success btn-lg">
+					Оформити замовлення
+				</a>
+			</div>
+		}
+		else
+		{
+			<li><div class="px-3 py-2 text-muted">Ваш кошик порожній</div></li>
+		}
+
+
+	</ul>
+</div>

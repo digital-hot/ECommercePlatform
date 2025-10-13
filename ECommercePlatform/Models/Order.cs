@@ -23,29 +23,15 @@ namespace ECommercePlatform.Models
         [Display(Name = "Загальна сума")]
         public decimal OrderTotal { get; set; }
 
-        [Required(ErrorMessage = "Введіть ім'я")]
-        [Display(Name = "Ім'я")]
-        public string FirstName { get; set; }
-
-        [Required(ErrorMessage = "Введіть прізвище")]
-        [Display(Name = "Прізвище")]
-        public string LastName { get; set; }
-
         [Required(ErrorMessage = "Введіть адресу")]
         [Display(Name = "Адреса")]
         public string Address { get; set; }
-
-        [Required(ErrorMessage = "Введіть місто")]
-        [Display(Name = "Місто")]
-        public string City { get; set; }
 
         [Required(ErrorMessage = "Введіть номер телефону")]
         [Display(Name = "Телефон")]
         public string Phone { get; set; }
 
-        public string? OrderStatus { get; set; }
-
         // Навігаційна властивість для деталей замовлення
-        public virtual ICollection<OrderDetail>? OrderDetails { get; set; }
+        public virtual ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();
     }
 }

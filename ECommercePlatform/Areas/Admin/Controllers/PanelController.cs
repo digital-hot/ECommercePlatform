@@ -9,11 +9,11 @@ namespace ECommercePlatform.Areas.Admin.Controllers
 {
     [Area("Admin")]
     [Authorize(Roles = "Admin")]
-    public class DashboardController : Controller
+    public class PanelController : Controller
     {
         private readonly ApplicationDbContext _context;
 
-        public DashboardController(ApplicationDbContext context)
+        public PanelController(ApplicationDbContext context)
         {
             _context = context;
         }
@@ -24,7 +24,8 @@ namespace ECommercePlatform.Areas.Admin.Controllers
             var viewModel = new DashboardViewModel
             {
                 Categories = await _context.Categories.OrderBy(c => c.Name).ToListAsync(),
-                Products = await _context.Products.Include(p => p.Category).OrderBy(p => p.Name).ToListAsync()
+                Products = await _context.Products.Include(p => p.Category).OrderBy(p => p.Name).ToListAsync(),
+                Orders = await _context.Orders.OrderBy(o => o.Id).ToListAsync()
             };
             return View(viewModel);
         }

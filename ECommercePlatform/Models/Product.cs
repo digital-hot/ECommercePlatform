@@ -22,7 +22,7 @@ namespace ECommercePlatform.Models
         public decimal Price { get; set; }
 
         [Display(Name = "URL зображення")]
-        public string? ImageUrl { get; set; }
+        public string? ImageUrl { get; set; } = string.Empty;
 
         // Зовнішній ключ для категорії
         [Display(Name = "Категорія")]

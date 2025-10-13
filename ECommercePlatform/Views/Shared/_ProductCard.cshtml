@@ -13,7 +13,6 @@
             <p class="card-text">@Model.Description</p>
         </div>
         <div class="card-footer text-center">
-            <!-- Змінюємо посилання на форму -->
             <form asp-controller="Cart" asp-action="AddToCart" method="post">
                 <input type="hidden" name="productId" value="@Model.Id" />
                 <button type="submit" class="btn btn-primary">Додати в кошик</button>

@@ -18,18 +18,18 @@ namespace ECommercePlatform.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        private ISession Session => _httpContextAccessor.HttpContext.Session;
+        private ISession? Session => _httpContextAccessor.HttpContext?.Session;
 
         // Отримати кошик із сесії
         private List<CartItem> GetCart()
         {
-            return Session.Get<List<CartItem>>(CartSessionKey) ?? new List<CartItem>();
+            return Session?.Get<List<CartItem>>(CartSessionKey) ?? new List<CartItem>();
         }
 
         // Зберегти кошик у сесію
         private void SaveCart(List<CartItem> cart)
         {
-            Session.Set(CartSessionKey, cart);
+            Session?.Set(CartSessionKey, cart);
         }
 
         // Додати товар у кошик
@@ -103,7 +103,7 @@ namespace ECommercePlatform.Services
         // Очистити кошик
         public void ClearCart()
         {
-            Session.Remove(CartSessionKey);
+            Session?.Remove(CartSessionKey);
         }
     }
 }

@@ -1,34 +1,79 @@
 @model IEnumerable<ECommercePlatform.Models.Order>
 
 @{
-    ViewData["Title"] = "Управління замовленнями";
+    ViewData["Title"] = "Перегляд замовлення";
 }
 
-<h1>@ViewData["Title"]</h1>
+<h1 class="mb-4 text-center">@ViewData["Title"]</h1>
 
-<table class="table table-bordered table-striped">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Користувач</th>
-        <th>Дата</th>
-        <th>Сума</th>
-        <th>Статус</th>
-        <th></th>
-    </tr>
-    </thead>
-    <tbody>
-    @foreach (var item in Model) {
-        <tr>
-            <td>@item.Id</td>
-            @* <td>@item.User.Email</td> *@
-            <td>@item.OrderDate.ToString("g")</td>
-            <td>@item.OrderTotal.ToString("C")</td>
-            <td>@item.OrderStatus</td>
-            <td class="text-center">
-                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">Деталі</a>
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-bordered table-hover mb-0">
+            <thead class="table-success text-center align-middle">
+                <tr>
+                    <th style="width: 60px;">N</th>
+                    <th>Користувач</th>
+                    <th>Дата</th>
+                    <th>Сума</th>
+                    <th style="width: 120px;">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <!-- Рядок №1: Основна інформація про замовлення -->
+                    <tr>
+                        <td class="text-center fw-bold">@item.Id</td>
+                        <td>@item.AppUser?.UserName</td>
+                        <td>@item.OrderDate.ToString("g")</td>
+                        <td class="fw-semibold">@item.OrderTotal.ToString("C")</td>
+                        <td class="text-center">
+                            <button class="btn btn-outline-primary btn-sm" type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#details-@item.Id"
+                                    aria-expanded="false"
+                                    aria-controls="details-@item.Id">
+                                Деталі
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Рядок №2: Прихований блок з деталями -->
+                    <tr class="bg-light">
+                        <td colspan="5" class="p-0">
+                            <div class="collapse" id="details-@item.Id">
+                                <div class="p-3">
+                                    <h6 class="mb-3 text-secondary">
+                                        <i class="bi bi-receipt-cutoff"></i>
+                                        Деталі замовлення №@item.Id
+                                    </h6>
+                                    <table class="table table-sm table-striped table-bordered">
+                                        <thead class="table-dark text-center align-middle">
+                                            <tr>
+                                                <th>Товар</th>
+                                                <th style="width: 120px;">Кількість</th>
+                                                <th style="width: 160px;">Ціна за одиницю</th>
+                                                <th style="width: 160px;">Сума</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var detail in item.OrderDetails)
+                                            {
+                                                <tr>
+                                                    <td>@detail.Product?.Name</td>
+                                                    <td class="text-center">@detail.Quantity</td>
+                                                    <td class="text-end">@detail.Price.ToString("C")</td>
+                                                    <td class="text-end">@((detail.Quantity * detail.Price).ToString("C"))</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>                                 
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

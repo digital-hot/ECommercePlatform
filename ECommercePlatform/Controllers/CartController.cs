@@ -29,7 +29,13 @@ namespace ECommercePlatform.Controllers
         public async Task<IActionResult> AddToCart(int productId, int quantity = 1)
         {
             await _cartService.AddToCartAsync(productId, quantity);
-            return RedirectToAction("Index");
+
+            string referer = Request.Headers["Referer"].ToString();
+            if (!string.IsNullOrEmpty(referer))
+            {
+                return Redirect(referer);
+            }
+            return RedirectToAction("Index", "Products"); // fallback
         }
 
         // Видалення товару з кошика
@@ -37,7 +43,14 @@ namespace ECommercePlatform.Controllers
         public IActionResult RemoveFromCart(int productId)
         {
             _cartService.RemoveFromCart(productId);
-            return RedirectToAction("Index");
+
+            string refererUrl = Request.Headers["Referer"].ToString();
+
+            if (!string.IsNullOrEmpty(refererUrl))
+            {
+                return Redirect(refererUrl);
+            }
+            return RedirectToAction("Index", "Products");
         }
     }
 }

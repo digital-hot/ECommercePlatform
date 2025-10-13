@@ -1,5 +1,6 @@
 using ECommercePlatform.Data;
 using ECommercePlatform.Models;
+using ECommercePlatform.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;

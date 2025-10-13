@@ -7,5 +7,6 @@ namespace ECommercePlatform.ViewModels
     {
         public IEnumerable<Category> Categories { get; set; }
         public IEnumerable<Product> Products { get; set; }
+        public IEnumerable<Order> Orders { get; set; }
     }
 }

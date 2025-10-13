@@ -1,0 +1,157 @@
+﻿@model ECommercePlatform.Models.Order
+
+@{
+    ViewData["Title"] = "Edit Order";
+    var details = Model.OrderDetails.ToList();
+}
+
+<h1>Edit Order</h1>
+
+<h4>Order Details</h4>
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!-- Основні поля замовлення -->
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label asp-for="AppUserId" class="control-label"></label>
+                    <select asp-for="AppUserId" class="form-control" asp-items="ViewBag.AppUserId"></select>
+                    <span asp-validation-for="AppUserId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label asp-for="OrderDate" class="control-label"></label>
+                    <input asp-for="OrderDate" class="form-control" type="datetime-local" />
+                    <span asp-validation-for="OrderDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label asp-for="Phone" class="control-label"></label>
+                    <input asp-for="Phone" class="form-control" />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Таблиця з деталями замовлення -->
+            <h4>Order Items</h4>
+            <table class="table table-bordered" id="orderDetailsTable">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                        <th>Delete</th>
+                    </tr>
+                </thead>
+                <tbody id="orderDetailsBody">
+                    @for (int i = 0; i < Model.OrderDetails.Count; i++)
+                    {
+                        <tr class="order-detail-row">
+                            <td>
+                                <input type="hidden" name="OrderDetails[@i].Id" value="@details[i].Id" />
+                                <select asp-for="@details[i].ProductId" class="form-control product-select" asp-items="ViewBag.ProductId" data-index="@i"></select>
+                            </td>
+                            <td>
+                                <input asp-for="@details[i].Quantity" class="form-control quantity-input" type="number" min="1" data-index="@i" />
+                            </td>
+                            <td>
+                                <input asp-for="@details[i].Price" class="form-control price-input" type="number" step="0.10" data-index="@i" />
+                            </td>
+                            <td class="total-price" data-index="@i">
+                                @(details[i].Quantity * details[i].Price)
+                            </td>
+                            <td class="text-center">
+                                <input type="checkbox" name="OrderDetails[@i].IsDeleted" value="true" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <!-- Кнопка для додавання нового товару -->
+            <div class="form-group mb-3">
+                <button type="button" class="btn btn-success" id="addItemButton">Add Item</button>
+            </div>
+
+            <!-- Поле для загальної суми -->
+            <div class="form-group mb-3">
+                <label asp-for="OrderTotal" class="control-label"></label>
+                <input asp-for="OrderTotal" class="form-control" id="orderTotal" type="number" readonly />
+                <span asp-validation-for="OrderTotal" class="text-danger"></span>
+            </div>
+
+            <!-- Кнопки для збереження та повернення -->
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+                <a asp-controller="Dashboard" asp-action="Index" asp-area="Admin" class="btn btn-secondary ms-2">Back to Dashboard</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Оновлення загальної суми
+            function updateTotal() {
+                let total = 0;
+                $('.order-detail-row').each(function () {
+                    let index = $(this).find('.quantity-input').data('index');
+                    let quantity = parseFloat($(this).find('.quantity-input').val()) || 0;
+                    let price = parseFloat($(this).find('.price-input').val()) || 0;
+                    let itemTotal = quantity * price;
+                    $(this).find('.total-price').text(itemTotal.toFixed(2));
+                    total += itemTotal;
+                });
+                $('#orderTotal').val(total.toFixed(2));
+            }
+
+            // Оновлення при зміні кількості або ціни
+            $(document).on('change keyup', '.quantity-input, .price-input', updateTotal);
+
+            // Додавання нового рядка
+            $('#addItemButton').click(function () {
+                let index = $('.order-detail-row').length;
+                let newRow = `
+                    <tr class="order-detail-row">
+                        <td>
+                            <input type="hidden" name="OrderDetails[${index}].Id" value="0" />
+                            <select name="OrderDetails[${index}].ProductId" class="form-control product-select" data-index="${index}">
+                                @foreach (var item in (SelectList)ViewBag.ProductId)
+                                {
+                                        <option value="@item.Value">@item.Text</option>
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            <input name="OrderDetails[${index}].Quantity" class="form-control quantity-input" type="number" min="1" value="1" data-index="${index}" />
+                        </td>
+                        <td>
+                            <input name="OrderDetails[${index}].Price" class="form-control price-input" type="number" step="0.01" value="0.00" data-index="${index}" />
+                        </td>
+                        <td class="total-price" data-index="${index}">0.00</td>
+                        <td class="text-center">
+                            <input type="checkbox" name="OrderDetails[${index}].IsDeleted" value="true" />
+                        </td>
+                    </tr>`;
+                $('#orderDetailsBody').append(newRow);
+                updateTotal();
+            });
+
+            // Початкове оновлення суми
+            updateTotal();
+        });
+    </script>
+}

@@ -1,4 +1,4 @@
-namespace ECommercePlatform.Models
+namespace ECommercePlatform.ViewModels
 {
     public class ErrorViewModel
     {

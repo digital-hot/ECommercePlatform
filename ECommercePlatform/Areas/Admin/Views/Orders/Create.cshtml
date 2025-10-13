@@ -1,0 +1,128 @@
+﻿@model ECommercePlatform.Models.Order
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Створення замовлення";
+}
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Нове замовлення</h5>
+                <a asp-controller="Dashboard" asp-action="Index" asp-area="Admin" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад до панелі
+                </a>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="AppUserId" class="form-label"></label>
+                                <select asp-for="AppUserId" class="form-select" asp-items="ViewBag.AppUserId"></select>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="OrderDate" class="form-label"></label>
+                                <input asp-for="OrderDate" class="form-control" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="OrderTotal" class="form-label"></label>
+                                <input asp-for="OrderTotal" class="form-control" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Phone" class="form-label"></label>
+                                <input asp-for="Phone" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="mt-4">Деталі замовлення</h5>
+
+                    <table class="table table-bordered" id="orderDetailsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Товар</th>
+                                <th>Кількість</th>
+                                <th>Ціна</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- початково порожньо; додаватимемо рядки JS -->
+                        </tbody>
+                    </table>
+
+                    <div class="mb-3">
+                        <button type="button" id="addDetailBtn" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-plus-circle"></i> Додати рядок
+                        </button>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-3">
+                        <input type="submit" value="Створити" class="btn btn-primary" />
+                    </div>
+                </form>
+
+                <!-- Шаблон рядка: Razor згенерує опції без JS-екранівки -->
+                <template id="detail-template">
+                    <tr>
+                        <td>
+                            <select name="__name__.ProductId" class="form-select">
+                                @foreach (SelectListItem p in (IEnumerable<SelectListItem>)ViewBag.ProductId)
+                                {
+                                    <option value="@p.Value">@p.Text</option>
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            <input type="number" name="__name__.Quantity" class="form-control" min="1" value="1" />
+                        </td>
+                        <td>
+                            <input type="number" name="__name__.Price" step="0.01" class="form-control" value="0.00" />
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-danger removeRowBtn">✖</button>
+                        </td>
+                    </tr>
+                </template>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        (function () {
+            let detailIndex = 0;
+            const tableBody = document.querySelector("#orderDetailsTable tbody");
+            const template = document.getElementById("detail-template").innerHTML;
+
+            document.getElementById("addDetailBtn").addEventListener("click", function () {
+                const html = template.replace(/__name__/g, `OrderDetails[${detailIndex}]`);
+                const tr = document.createElement("tr");
+                tr.innerHTML = html;
+                tableBody.appendChild(tr);
+
+                // додати обробник видалення
+                tr.querySelector(".removeRowBtn").addEventListener("click", function () {
+                    tr.remove();
+                });
+
+                detailIndex++;
+            });
+
+            // Додати 1 початковий рядок (опційно)
+            document.getElementById("addDetailBtn").click();
+        })();
+    </script>
+}
